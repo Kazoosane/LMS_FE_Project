@@ -11,6 +11,14 @@ interface LoginResponse {
     }
 }
 
+interface FormValues {
+    username: string;
+    email: string;
+    password: string;
+}
+
+type FormErrors = Partial<Record<keyof FormValues, string>>;
+
 export default function LoginForm() {
     const [error, setError] = useState<string>("");
     const [success, setSucccess] = useState<string>("");
@@ -25,9 +33,9 @@ export default function LoginForm() {
 
         const formData = new FormData(e.currentTarget);
         const payload = {
-            username: formData.get("username"),
-            email: formData.get("email"),
-            password: formData.get("password")
+            username: String(formData.get("username") ?? ""),
+            email: String(formData.get("email") ?? ""),
+            password: String(formData.get("password") ?? "")
         }
     
         try {
@@ -43,8 +51,9 @@ export default function LoginForm() {
                 setError(result.error ?? result.message);
                 return;
             }
-
+            
             setSucccess(result.message);
+            window.location.href = "./dashboard"
         } catch(error) {
             setError("Tidak dapat terhubung ke server");
         } finally {
