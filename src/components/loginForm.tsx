@@ -2,6 +2,7 @@ import Button from './button'
 import { useState } from 'react';
 
 interface LoginResponse {
+    status: string,
     message: string;
     error?: string;
     data?: {
@@ -83,7 +84,7 @@ export default function LoginForm() {
         setError("");
         setSucccess("");
         
-        if(Object.keys(errors).length > 0) return
+        if(Object.keys(errors).length > 0) return;
 
         const formData = new FormData(e.currentTarget);
 
@@ -103,12 +104,13 @@ export default function LoginForm() {
             const res = await fetch("http://localhost:3000/api/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                credentials: 'include',
                 body: JSON.stringify(payload)
             })
 
             const result: LoginResponse = await res.json();
 
-            if(!res.ok) {
+            if(!res.ok || result.status === 'error') {
                 setError(result.error ?? result.message);
                 return;
             }
@@ -117,7 +119,7 @@ export default function LoginForm() {
             console.log('JWT TOKEN: ', token)
 
             setSucccess(result.message);
-            // window.location.href = '/api/cource'
+            window.location.href = '/dashboard'
         } catch(error) {
             setError("Tidak dapat terhubung ke server");
         } finally {
